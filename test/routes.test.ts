@@ -4,6 +4,7 @@ import { POST as login } from '@/app/api/auth/login/route';
 import { POST as verify } from '@/app/api/auth/mfa/verify/route';
 import { POST as logout } from '@/app/api/auth/logout/route';
 import { GET as summary } from '@/app/api/dashboard/summary/route';
+import { GET as metrics } from '@/app/api/dashboard/metrics/route';
 import { GET as getSession } from '@/app/api/auth/session/route';
 import { csrf, token, expiration } from './fixtures';
 
@@ -143,10 +144,21 @@ describe('frontend-owned BFF routes', () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 	it('protects session and dashboard routes independently of page layouts', async () => {
-		for (const handler of [getSession, summary]) {
+		for (const handler of [getSession, summary, metrics]) {
 			const response = await handler(new Request('http://localhost:4000/api/dashboard/summary'));
 			expect(response.status).toBe(401);
 		}
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+	it.each([
+		'?fromDate=2030-01-01&fromDate=2030-01-02&toDate=2030-01-15',
+		'?unknown=value',
+		'?scope=all-time&fromDate=2030-01-01&toDate=2030-01-15',
+	])('rejects invalid dashboard metric queries before forwarding: %s', async (query) => {
+		const response = await metrics(
+			new Request(`http://localhost:4000/api/dashboard/metrics${query}`),
+		);
+		expect(response.status).toBe(400);
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 	it('returns a challenge while reissuing only the expected CSRF cookie', async () => {
