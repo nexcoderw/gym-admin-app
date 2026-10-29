@@ -5,15 +5,9 @@
 }
 .filters {
 	display: grid;
-	gap: var(--space-5);
-}
-.filterHeading {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
 	gap: var(--space-4);
 }
-.filterHeading > div {
+.filterHeading {
 	display: grid;
 	gap: var(--space-1);
 }
@@ -23,10 +17,15 @@
 	font-size: var(--text-small);
 }
 .form {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
+	display: flex;
+	flex-wrap: wrap;
 	align-items: end;
 	gap: var(--space-3);
+}
+.dateField {
+	flex: 0 1 11rem;
+	inline-size: 11rem;
+	min-inline-size: 10rem;
 }
 .metrics {
 	display: grid;
@@ -35,9 +34,6 @@
 	container-type: inline-size;
 }
 @media (min-width: 40rem) {
-	.form {
-		grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-	}
 	.metrics {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
@@ -48,12 +44,14 @@
 	}
 }
 @media (max-width: 39.99rem) {
-	.filterHeading {
-		align-items: stretch;
-		flex-direction: column;
+	.form {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 	}
-	.filterHeading a,
+	.dateField,
+	.form a,
 	.form button {
 		inline-size: 100%;
+		min-inline-size: 0;
 	}
 }
