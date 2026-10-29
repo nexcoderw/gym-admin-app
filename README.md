@@ -476,17 +476,19 @@ pending state and handlers in the owning feature.
 Browser paths live only in src/constants/routes.ts. Each row owns a dedicated route.ts and
 server-only endpoint module. No catch-all proxy or client-visible upstream origin exists.
 
-| Browser/BFF path       | Module under src/lib/server/endpoints | Confirmed Nest contract                                             | Method and security                                                       |
-| ---------------------- | ------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| /api/auth/login        | auth/login.ts                         | PlatformAuthController.login; PlatformLoginDto                      | POST, exact Origin; email/password -> challenge, CSRF, expiry             |
-| /api/auth/mfa/email    | auth/send-email-otp.ts                | PlatformAuthController.sendEmailOtp; PlatformEmailOtpRequestDto     | POST, Origin + CSRF; challenge -> safe send confirmation, no cookies      |
-| /api/auth/mfa/verify   | auth/verify-mfa.ts                    | PlatformAuthController.verifyMfa; PlatformMfaVerifyDto              | POST, Origin + CSRF; challenge/TOTP or recovery code -> safe confirmation |
-| /api/auth/session      | auth/get-session.ts                   | PlatformAuthController.getSession; PlatformSessionResponseDto       | GET, live session -> own safe identity and effective permissions          |
-| /api/auth/logout       | auth/logout.ts                        | PlatformAuthController.logout                                       | POST, Origin + CSRF -> idempotent 204 and cookie clearing                 |
-| /api/dashboard/summary | dashboard/get-summary.ts              | PlatformDashboardController.getSummary; PlatformDashboardSummaryDto | GET, live session + platform.dashboard.read -> actual aggregate counts    |
+| Browser/BFF path       | Module under src/lib/server/endpoints | Confirmed Nest contract                                                     | Method and security                                                       |
+| ---------------------- | ------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| /api/auth/login        | auth/login.ts                         | PlatformAuthController.login; PlatformLoginDto                              | POST, exact Origin; email/password -> challenge, CSRF, expiry             |
+| /api/auth/mfa/email    | auth/send-email-otp.ts                | PlatformAuthController.sendEmailOtp; PlatformEmailOtpRequestDto             | POST, Origin + CSRF; challenge -> safe send confirmation, no cookies      |
+| /api/auth/mfa/verify   | auth/verify-mfa.ts                    | PlatformAuthController.verifyMfa; PlatformMfaVerifyDto                      | POST, Origin + CSRF; challenge/TOTP or recovery code -> safe confirmation |
+| /api/auth/session      | auth/get-session.ts                   | PlatformAuthController.getSession; PlatformSessionResponseDto               | GET, live session -> own safe identity and effective permissions          |
+| /api/auth/logout       | auth/logout.ts                        | PlatformAuthController.logout                                               | POST, Origin + CSRF -> idempotent 204 and cookie clearing                 |
+| /api/dashboard/summary | dashboard/get-summary.ts              | PlatformDashboardController.getSummary; PlatformDashboardSummaryDto         | GET, live session + platform.dashboard.read -> actual aggregate counts    |
+| /api/dashboard/metrics | dashboard/get-metrics.ts              | PlatformDashboardController.getMetrics; PlatformDashboardMetricsResponseDto | GET, live session + platform.dashboard.read -> date-filtered metrics      |
 
 Confirmed upstream paths: /api/v1/platform/auth/login, /api/v1/platform/auth/mfa/email, /api/v1/platform/auth/mfa/verify,
-/api/v1/platform/auth/session, /api/v1/platform/auth/logout and /api/v1/platform/dashboard/summary.
+/api/v1/platform/auth/session, /api/v1/platform/auth/logout, /api/v1/platform/dashboard/summary and
+/api/v1/platform/dashboard/metrics.
 The dashboard was confirmed in backend source, not assumed from a roadmap. Endpoint modules own
 fixed paths/methods and schema mapping. Shared non-secret DTO schemas live in lib/contracts; response
 object schemas strip unknown fields rather than relaying internal payload extensions.
