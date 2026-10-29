@@ -32,6 +32,7 @@ export function DashboardOverview({
 							type="date"
 							label="From date"
 							icon={Calendar03Icon}
+							className={styles.dateInput}
 							max={today}
 							defaultValue={metrics.period.fromDate ?? ''}
 							error={filterError ? 'Choose two valid dates.' : undefined}
@@ -44,6 +45,7 @@ export function DashboardOverview({
 							type="date"
 							label="To date"
 							icon={Calendar03Icon}
+							className={styles.dateInput}
 							max={today}
 							defaultValue={metrics.period.toDate ?? ''}
 						/>
