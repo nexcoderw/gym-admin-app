@@ -1,72 +1,105 @@
-import type { DashboardSummary } from '@/lib/contracts/dashboard';
+import { Calendar03Icon, FilterIcon } from '@hugeicons/core-free-icons';
+
+import type { DashboardMetrics } from '@/lib/contracts/dashboard';
+import { Button } from '@/components/shared/button';
+import { ButtonLink } from '@/components/shared/button-link';
 import { Card } from '@/components/shared/card';
-import { RecoveryState } from '@/components/shared/recovery-state';
+import { Input } from '@/components/shared/input';
 import { StatCard } from './stat-card';
 import styles from './dashboard-overview.module.css';
 
-export function DashboardOverview({ summary }: { summary: DashboardSummary }) {
-	const statuses = [
-		{ key: 'pending', label: 'Pending', description: 'Awaiting activation' },
-		{ key: 'active', label: 'Active', description: 'Active staff assignments' },
-		{ key: 'suspended', label: 'Suspended', description: 'Temporarily suspended assignments' },
-		{ key: 'revoked', label: 'Revoked', description: 'Revoked platform assignments' },
-	] as const;
+export function DashboardOverview({
+	metrics,
+	filterError = false,
+}: {
+	metrics: DashboardMetrics;
+	filterError?: boolean;
+}) {
+	const isAllTime = metrics.period.mode === 'ALL_TIME';
+	const today = kigaliDate(metrics.generatedAt);
 	return (
 		<div className={styles.overview}>
-			<section aria-label="Platform totals" className={styles.metrics}>
+			<Card className={styles.filters}>
+				<div className={styles.filterHeading}>
+					<div>
+						<h2>Reporting period</h2>
+						<p>{periodText(metrics)}</p>
+					</div>
+					<ButtonLink
+						href={isAllTime ? '/dashboard' : '/dashboard?scope=all-time'}
+						icon={Calendar03Icon}
+						max={today}
+						variant="secondary"
+					>
+						{isAllTime ? 'Current month' : 'All time'}
+					</ButtonLink>
+				</div>
+				<form action="/dashboard" method="get" className={styles.form}>
+					<Input
+						id="dashboard-from-date"
+						name="fromDate"
+						type="date"
+						label="From date"
+						icon={Calendar03Icon}
+						max={today}
+						defaultValue={metrics.period.fromDate ?? ''}
+						error={filterError ? 'Choose two valid dates.' : undefined}
+					/>
+					<Input
+						id="dashboard-to-date"
+						name="toDate"
+						type="date"
+						label="To date"
+						icon={Calendar03Icon}
+						defaultValue={metrics.period.toDate ?? ''}
+					/>
+					<Button type="submit" icon={FilterIcon} width="auto" size="sm">
+						Apply dates
+					</Button>
+				</form>
+			</Card>
+			<section aria-label="Dashboard metrics" className={styles.metrics}>
 				<StatCard
-					label="Global accounts"
-					value={summary.globalUsers.total}
-					description="All identity accounts, not gym members."
-				/>
-				<StatCard
-					label="Platform staff"
-					value={summary.platformStaff.total}
-					description="Staff assignments across every status."
-				/>
-				<StatCard
-					label="Platform roles"
-					value={summary.platformRoles.total}
-					description="Registered roles, assigned or unassigned."
-				/>
-				<StatCard
-					label="Permissions"
-					value={summary.platformPermissions.total}
-					description="Registered platform permissions."
+					metric={metrics.metrics.organizations}
+					comparisonLabel={comparisonText(metrics)}
 				/>
 			</section>
-			<Card>
-				<div className={styles.sectionHeading}>
-					<h2>Staff assignment status</h2>
-					<p>Database status—not online activity or complete access eligibility.</p>
-				</div>
-				{summary.platformStaff.total === 0 ? (
-					<RecoveryState kind="empty" layout="compact" />
-				) : (
-					<dl className={styles.statuses}>
-						{statuses.map((status) => (
-							<div key={status.key}>
-								<dt>
-									{status.label}
-									<span>{status.description}</span>
-								</dt>
-								<dd>{summary.platformStaff[status.key]}</dd>
-							</div>
-						))}
-					</dl>
-				)}
-			</Card>
 			<p className={styles.timestamp}>
-				Snapshot response generated{' '}
-				<time dateTime={summary.generatedAt}>
-					{new Intl.DateTimeFormat('en-GB', {
+				Updated{' '}
+				<time dateTime={metrics.generatedAt}>
+					{new Intl.DateTimeFormat('en-RW', {
 						dateStyle: 'medium',
 						timeStyle: 'short',
-						timeZone: 'UTC',
-					}).format(new Date(summary.generatedAt))}{' '}
-					UTC
-				</time>
+						timeZone: 'Africa/Kigali',
+					}).format(new Date(metrics.generatedAt))}
+				</time>{' '}
+				CAT
 			</p>
 		</div>
 	);
+}
+
+function periodText(metrics: DashboardMetrics): string {
+	if (metrics.period.mode === 'ALL_TIME') return 'All registered organizations';
+	return `${formatDate(metrics.period.fromDate)} – ${formatDate(metrics.period.toDate)}`;
+}
+
+function comparisonText(metrics: DashboardMetrics): string {
+	if (metrics.period.mode === 'ALL_TIME') return 'No comparison period';
+	const previous = metrics.metrics.organizations.previous ?? 0;
+	return `vs ${new Intl.NumberFormat('en-RW').format(previous)} from ${formatDate(metrics.period.comparisonFromDate)} – ${formatDate(metrics.period.comparisonToDate)}`;
+}
+
+function formatDate(value: string | null): string {
+	if (value === null) return '';
+	return new Intl.DateTimeFormat('en-RW', {
+		day: 'numeric',
+		month: 'short',
+		year: 'numeric',
+		timeZone: 'Africa/Kigali',
+	}).format(new Date(`${value}T12:00:00.000Z`));
+}
+
+function kigaliDate(value: string): string {
+	return new Date(Date.parse(value) + 2 * 60 * 60 * 1_000).toISOString().slice(0, 10);
 }
