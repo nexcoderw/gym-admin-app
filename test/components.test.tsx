@@ -16,7 +16,7 @@ import { Card } from '@/components/shared/card';
 import { DashboardOverview } from '@/components/dashboard/dashboard-overview';
 import { visibleNavigation } from '@/constants/navigation';
 import { routes, browserApi } from '@/constants/routes';
-import { summary } from './fixtures';
+import { metrics } from './fixtures';
 import Loading from '@/app/dashboard/loading';
 import DashboardError from '@/app/dashboard/error';
 
@@ -128,11 +128,11 @@ describe('accessible UI foundation', () => {
 	it('renders shared cards and actual summary fields without fabricated domains', () => {
 		render(
 			<Card>
-				<DashboardOverview summary={summary} />
+				<DashboardOverview metrics={metrics} />
 			</Card>,
 		);
-		expect(screen.getByText('Global accounts')).toBeDefined();
-		expect(screen.getByText('Staff assignment status')).toBeDefined();
+		expect(screen.getByText('Organizations')).toBeDefined();
+		expect(screen.getByText('+50%')).toBeDefined();
 		expect(screen.queryByText('Revenue')).toBeNull();
 	});
 	it('keeps route constants frontend-only and filters navigation by permission, not role', () => {
