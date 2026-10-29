@@ -6,16 +6,22 @@ import { PageHeader } from '@/components/shared/page-header';
 import { AppShell } from '@/components/shared/app-shell';
 import { RecoveryState } from '@/components/shared/recovery-state';
 import { routes } from '@/constants/routes';
-import type { DashboardSummary } from '@/lib/contracts/dashboard';
-import { getSummary } from '@/lib/server/endpoints/dashboard/get-summary';
+import {
+	dashboardMetricsQuerySchema,
+	type DashboardMetrics,
+	type DashboardMetricsQuery,
+} from '@/lib/contracts/dashboard';
+import { getMetrics } from '@/lib/server/endpoints/dashboard/get-metrics';
 import { BffError } from '@/lib/server/http/errors';
 import { requirePlatformSession, serverContext } from '@/lib/server/session';
 
-export const metadata: Metadata = { title: 'Overview' };
+export const metadata: Metadata = { title: 'Dashboard' };
 
-async function loadDashboardSummary(): Promise<DashboardSummary | null> {
+async function loadDashboardMetrics(
+	query: DashboardMetricsQuery,
+): Promise<DashboardMetrics | null> {
 	try {
-		return await getSummary(await serverContext());
+		return await getMetrics(query, await serverContext());
 	} catch (error) {
 		if (error instanceof BffError && error.status === 401) redirect(routes.login);
 		if (error instanceof BffError && error.status === 403) return null;
@@ -23,10 +29,16 @@ async function loadDashboardSummary(): Promise<DashboardSummary | null> {
 	}
 }
 
-export default async function DashboardPage() {
-	const summary = await loadDashboardSummary();
+export default async function DashboardPage({
+	searchParams = Promise.resolve({}),
+}: {
+	searchParams?: Promise<Record<string, string | string[] | undefined>>;
+} = {}) {
+	const parsedQuery = dashboardMetricsQuerySchema.safeParse(await searchParams);
+	const query = parsedQuery.success ? parsedQuery.data : {};
+	const metrics = await loadDashboardMetrics(query);
 
-	if (summary === null) {
+	if (metrics === null) {
 		return (
 			<RecoveryState
 				kind="403"
@@ -40,10 +52,10 @@ export default async function DashboardPage() {
 	return (
 		<AppShell permissions={session.permissions} displayName={session.displayName}>
 			<PageHeader
-				title="Platform overview"
-				description="A current view of platform identity and authorization records."
+				title="Dashboard"
+				description="Track organization registrations and compare growth across reporting periods."
 			/>
-			<DashboardOverview summary={summary} />
+			<DashboardOverview metrics={metrics} filterError={!parsedQuery.success} />
 		</AppShell>
 	);
 }
