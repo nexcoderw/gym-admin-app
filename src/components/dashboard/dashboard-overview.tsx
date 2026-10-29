@@ -28,7 +28,6 @@ export function DashboardOverview({
 					<ButtonLink
 						href={isAllTime ? '/dashboard' : '/dashboard?scope=all-time'}
 						icon={Calendar03Icon}
-						max={today}
 						variant="secondary"
 					>
 						{isAllTime ? 'Current month' : 'All time'}
@@ -51,6 +50,7 @@ export function DashboardOverview({
 						type="date"
 						label="To date"
 						icon={Calendar03Icon}
+						max={today}
 						defaultValue={metrics.period.toDate ?? ''}
 					/>
 					<Button type="submit" icon={FilterIcon} width="auto" size="sm">
