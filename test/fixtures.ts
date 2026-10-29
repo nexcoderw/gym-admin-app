@@ -17,3 +17,21 @@ export const summary = {
 	platformRoles: { total: 1 },
 	platformPermissions: { total: 2 },
 };
+export const metrics = {
+	generatedAt: '2030-01-15T08:00:00.000Z',
+	period: {
+		mode: 'CURRENT_MONTH' as const,
+		fromDate: '2030-01-01',
+		toDate: '2030-01-15',
+		comparisonFromDate: '2029-12-01',
+		comparisonToDate: '2029-12-15',
+		timeZone: 'Africa/Kigali' as const,
+	},
+	metrics: {
+		organizations: {
+			current: 12,
+			previous: 8,
+			change: { direction: 'UP' as const, percent: 50 },
+		},
+	},
+};
