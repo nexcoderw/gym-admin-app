@@ -20,6 +20,7 @@ export const browserApi = {
 	session: '/api/auth/session',
 	logout: '/api/auth/logout',
 	summary: '/api/dashboard/summary',
+	metrics: '/api/dashboard/metrics',
 	organizations: '/api/organizations',
 	organization: (id: string): `/api/${string}` => `/api/organizations/${encodeURIComponent(id)}`,
 	activateOrganization: (id: string): `/api/${string}` =>
