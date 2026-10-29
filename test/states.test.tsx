@@ -12,7 +12,7 @@ import DashboardError from '@/app/dashboard/error';
 import OrganizationsLoading from '@/app/organizations/loading';
 import GlobalError from '@/app/global-error';
 import { DashboardOverview } from '@/components/dashboard/dashboard-overview';
-import { summary } from './fixtures';
+import { metrics } from './fixtures';
 import { BrandLogo } from '@/components/shared/brand-logo';
 import { OrganizationProblem } from '@/components/organizations/organization-problem';
 
@@ -150,25 +150,29 @@ describe('workspace recovery and empty states', () => {
 		expect(screen.queryByRole('button')).toBeNull();
 	});
 
-	it('shows an empty staff state only for a successful zero-total response', () => {
+	it('shows a truthful zero organization metric', () => {
 		render(
 			<DashboardOverview
-				summary={{
-					...summary,
-					platformStaff: { total: 0, pending: 0, active: 0, suspended: 0, revoked: 0 },
+				metrics={{
+					...metrics,
+					metrics: {
+						organizations: {
+							current: 0,
+							previous: 0,
+							change: { direction: 'UNCHANGED', percent: 0 },
+						},
+					},
 				}}
 			/>,
 		);
-		expect(screen.getByRole('heading', { name: 'No staff assignments yet' })).toBeDefined();
-		expect(screen.getByRole('button', { name: 'Refresh records' })).toBeDefined();
-		expect(screen.queryByRole('button', { name: /create|invite/i })).toBeNull();
-		expect(screen.getByText('Global accounts')).toBeDefined();
+		expect(screen.getByText('Organizations')).toBeDefined();
+		expect(screen.getByText('0%')).toBeDefined();
 	});
 
-	it('preserves the populated staff summary instead of showing an empty state', () => {
-		render(<DashboardOverview summary={summary} />);
-		expect(screen.queryByText('No staff assignments yet')).toBeNull();
-		expect(screen.getByText('Active')).toBeDefined();
+	it('renders the populated organization metric and reporting controls', () => {
+		render(<DashboardOverview metrics={metrics} />);
+		expect(screen.getByText('12')).toBeDefined();
+		expect(screen.getByRole('link', { name: 'All time' })).toBeDefined();
 	});
 
 	it('gives the fatal fallback its own light-themed document and font classes', () => {
