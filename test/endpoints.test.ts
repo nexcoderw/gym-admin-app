@@ -5,7 +5,8 @@ import { verifyMfa } from '@/lib/server/endpoints/auth/verify-mfa';
 import { getSession } from '@/lib/server/endpoints/auth/get-session';
 import { logout } from '@/lib/server/endpoints/auth/logout';
 import { getSummary } from '@/lib/server/endpoints/dashboard/get-summary';
-import { session, summary, token, csrf, expiration } from './fixtures';
+import { getMetrics } from '@/lib/server/endpoints/dashboard/get-metrics';
+import { session, summary, metrics, token, csrf, expiration } from './fixtures';
 
 const fetchMock = vi.fn<typeof fetch>();
 const context = {
@@ -172,6 +173,20 @@ describe('verified fixed upstream operations', () => {
 		expect(String(fetchMock.mock.calls[1]?.[0])).toBe(
 			'http://127.0.0.1:3000/api/v1/platform/dashboard/summary',
 		);
+	});
+	it('forwards only validated dashboard metric filters', async () => {
+		fetchMock
+			.mockResolvedValueOnce(Response.json(session))
+			.mockResolvedValueOnce(Response.json(metrics));
+		await expect(
+			getMetrics({ fromDate: '2030-01-01', toDate: '2030-01-15' }, context),
+		).resolves.toEqual(metrics);
+		expect(String(fetchMock.mock.calls[1]?.[0])).toBe(
+			'http://127.0.0.1:3000/api/v1/platform/dashboard/metrics?fromDate=2030-01-01&toDate=2030-01-15',
+		);
+		await expect(getMetrics({ scope: 'all-time', extra: 'no' }, context)).rejects.toMatchObject({
+			status: 400,
+		});
 	});
 	it('fails before fetching when no platform session exists', async () => {
 		await expect(getSummary({ cookie: '' })).rejects.toMatchObject({ status: 401 });
