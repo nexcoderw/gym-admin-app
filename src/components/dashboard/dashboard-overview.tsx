@@ -21,41 +21,45 @@ export function DashboardOverview({
 		<div className={styles.overview}>
 			<Card className={styles.filters}>
 				<div className={styles.filterHeading}>
-					<div>
-						<h2>Reporting period</h2>
-						<p>{periodText(metrics)}</p>
+					<h2>Reporting period</h2>
+					<p>{periodText(metrics)}</p>
+				</div>
+				<form action="/dashboard" method="get" className={styles.form}>
+					<div className={styles.dateField}>
+						<Input
+							id="dashboard-from-date"
+							name="fromDate"
+							type="date"
+							label="From date"
+							icon={Calendar03Icon}
+							max={today}
+							defaultValue={metrics.period.fromDate ?? ''}
+							error={filterError ? 'Choose two valid dates.' : undefined}
+						/>
 					</div>
+					<div className={styles.dateField}>
+						<Input
+							id="dashboard-to-date"
+							name="toDate"
+							type="date"
+							label="To date"
+							icon={Calendar03Icon}
+							max={today}
+							defaultValue={metrics.period.toDate ?? ''}
+						/>
+					</div>
+					<Button type="submit" icon={FilterIcon} width="auto" size="sm">
+						Apply dates
+					</Button>
 					<ButtonLink
 						href={isAllTime ? '/dashboard' : '/dashboard?scope=all-time'}
 						icon={Calendar03Icon}
 						variant="secondary"
+						size="sm"
+						width="auto"
 					>
 						{isAllTime ? 'Current month' : 'All time'}
 					</ButtonLink>
-				</div>
-				<form action="/dashboard" method="get" className={styles.form}>
-					<Input
-						id="dashboard-from-date"
-						name="fromDate"
-						type="date"
-						label="From date"
-						icon={Calendar03Icon}
-						max={today}
-						defaultValue={metrics.period.fromDate ?? ''}
-						error={filterError ? 'Choose two valid dates.' : undefined}
-					/>
-					<Input
-						id="dashboard-to-date"
-						name="toDate"
-						type="date"
-						label="To date"
-						icon={Calendar03Icon}
-						max={today}
-						defaultValue={metrics.period.toDate ?? ''}
-					/>
-					<Button type="submit" icon={FilterIcon} width="auto" size="sm">
-						Apply dates
-					</Button>
 				</form>
 			</Card>
 			<section aria-label="Dashboard metrics" className={styles.metrics}>
