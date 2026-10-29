@@ -48,14 +48,13 @@ export function DashboardOverview({
 							defaultValue={metrics.period.toDate ?? ''}
 						/>
 					</div>
-					<Button type="submit" icon={FilterIcon} width="auto" size="sm">
+					<Button type="submit" icon={FilterIcon} width="auto">
 						Apply dates
 					</Button>
 					<ButtonLink
 						href={isAllTime ? '/dashboard' : '/dashboard?scope=all-time'}
 						icon={Calendar03Icon}
 						variant="secondary"
-						size="sm"
 						width="auto"
 					>
 						{isAllTime ? 'Current month' : 'All time'}
