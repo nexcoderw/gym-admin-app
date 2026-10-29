@@ -7,6 +7,12 @@
 	display: grid;
 	gap: var(--space-4);
 }
+.overview .filters {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
 .filterHeading {
 	display: grid;
 	gap: var(--space-1);
