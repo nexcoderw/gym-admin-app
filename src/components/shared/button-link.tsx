@@ -9,15 +9,25 @@ export function ButtonLink({
 	href,
 	icon,
 	variant = 'primary',
+	size = 'md',
+	width = 'medium',
 	children,
 }: {
 	readonly href: string;
 	readonly icon: IconSvgElement;
 	readonly variant?: 'primary' | 'secondary';
+	readonly size?: 'md' | 'sm';
+	readonly width?: 'medium' | 'small' | 'auto';
 	readonly children: ReactNode;
 }) {
 	return (
-		<Link href={href} className={styles.button} data-variant={variant} data-width="medium">
+		<Link
+			href={href}
+			className={styles.button}
+			data-variant={variant}
+			data-size={size}
+			data-width={width}
+		>
 			<span className={styles.icon} aria-hidden="true">
 				<HugeiconsIcon icon={icon} size={18} color="currentColor" />
 			</span>
