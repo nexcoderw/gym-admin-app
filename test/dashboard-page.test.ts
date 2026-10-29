@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import DashboardPage from '@/app/dashboard/page';
 import { requirePlatformSession, serverContext } from '@/lib/server/session';
-import { session, summary, token, csrf } from './fixtures';
+import { session, metrics, token, csrf } from './fixtures';
 
 vi.mock('@/lib/server/session', () => ({
 	serverContext: vi.fn(),
@@ -46,12 +46,12 @@ describe('dashboard page data-loading outcomes', () => {
 	it('renders the validated summary after loading completes', async () => {
 		fetchMock
 			.mockResolvedValueOnce(Response.json(session))
-			.mockResolvedValueOnce(Response.json(summary));
+			.mockResolvedValueOnce(Response.json(metrics));
 
 		const markup = renderToStaticMarkup(await DashboardPage());
 
-		expect(markup).toContain('Platform overview');
-		expect(markup).toContain('Global accounts');
+		expect(markup).toContain('Dashboard');
+		expect(markup).toContain('Organizations');
 		expect(markup).not.toContain('Dashboard access required');
 		expect(markup).toContain('data-workspace-shell');
 		expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -63,7 +63,7 @@ describe('dashboard page data-loading outcomes', () => {
 		const markup = renderToStaticMarkup(await DashboardPage());
 
 		expect(markup).toContain('Dashboard access required');
-		expect(markup).not.toContain('Global accounts');
+		expect(markup).not.toContain('Organizations');
 		expect(markup).not.toContain('data-workspace-shell');
 		expect(markup).toContain('id="main"');
 		expect(fetchMock).toHaveBeenCalledTimes(1);
