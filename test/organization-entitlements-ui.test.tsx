@@ -102,4 +102,38 @@ describe('organization entitlement controls', () => {
 		).toBeDefined();
 		expect(within(item).queryByRole('switch')).toBeNull();
 	});
+
+	it('returns to loading when the selected organization changes', async () => {
+		const nextOrganizationId = '22222222-2222-4222-8222-222222222222';
+		fetchMock
+			.mockResolvedValueOnce(Response.json({ organizationId: organization.id, items: catalog }))
+			.mockResolvedValueOnce(Response.json({ organizationId: nextOrganizationId, items: catalog }));
+		const onPendingChange = vi.fn<(pending: boolean) => void>();
+		const { rerender } = render(
+			<ToastProvider>
+				<OrganizationEntitlements
+					organizationId={organization.id}
+					permissions={[organizationEntitlementPermissions.read]}
+					onPendingChange={onPendingChange}
+				/>
+			</ToastProvider>,
+		);
+		await screen.findByText('View members');
+
+		rerender(
+			<ToastProvider>
+				<OrganizationEntitlements
+					organizationId={nextOrganizationId}
+					permissions={[organizationEntitlementPermissions.read]}
+					onPendingChange={onPendingChange}
+				/>
+			</ToastProvider>,
+		);
+
+		expect(screen.getByText('Loading capabilities…')).toBeDefined();
+		expect(await screen.findByText('View members')).toBeDefined();
+		expect(fetchMock.mock.calls[1]?.[0]).toBe(
+			`/api/organizations/${nextOrganizationId}/entitlements`,
+		);
+	});
 });
