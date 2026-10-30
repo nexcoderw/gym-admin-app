@@ -23,6 +23,8 @@ export const browserApi = {
 	metrics: '/api/dashboard/metrics',
 	organizations: '/api/organizations',
 	organization: (id: string): `/api/${string}` => `/api/organizations/${encodeURIComponent(id)}`,
+	organizationEntitlements: (id: string): `/api/${string}` =>
+		`/api/organizations/${encodeURIComponent(id)}/entitlements`,
 	activateOrganization: (id: string): `/api/${string}` =>
 		`/api/organizations/${encodeURIComponent(id)}/activation`,
 	suspendOrganization: (id: string): `/api/${string}` =>
