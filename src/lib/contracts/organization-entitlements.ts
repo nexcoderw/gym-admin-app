@@ -50,7 +50,13 @@ export const organizationEntitlementListSchema = z
 const reasonSchema = z
 	.string()
 	.transform((value) => value.replace(/^[\s\u0085]+|[\s\u0085]+$/gu, ''))
-	.pipe(z.string().min(10).max(500).refine((value) => !value.includes('\u0000')));
+	.pipe(
+		z
+			.string()
+			.min(10)
+			.max(500)
+			.refine((value) => !value.includes('\u0000')),
+	);
 
 export const updateOrganizationEntitlementSchema = z
 	.object({
