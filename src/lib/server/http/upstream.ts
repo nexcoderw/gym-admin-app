@@ -95,6 +95,7 @@ export async function upstream<T>(
 							typeof error.code === 'string' &&
 							[
 								'ORGANIZATION_AUDIT_UNAVAILABLE',
+								'ORGANIZATION_ENTITLEMENT_AUDIT_UNAVAILABLE',
 								'ORGANIZATION_SLUG_CONFLICT',
 								'ORGANIZATION_TRANSITION_CONFLICT',
 								'OWNER_INVITATION_OUTSTANDING_CONFLICT',
