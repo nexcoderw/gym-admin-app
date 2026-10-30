@@ -187,6 +187,14 @@ export function organizationFailure(status: number, code?: string) {
 				'Gym changes are temporarily unavailable because the platform audit setup is not complete.',
 		};
 	}
+	if (status === 503 && code === 'ORGANIZATION_ENTITLEMENT_AUDIT_UNAVAILABLE') {
+		return {
+			status,
+			code,
+			message:
+				'Capability changes are temporarily unavailable because durable auditing could not be confirmed.',
+		};
+	}
 	if (status === 409 && code === 'ORGANIZATION_SLUG_CONFLICT') {
 		return { status, code, message: 'This slug is already registered. Choose another slug.' };
 	}
