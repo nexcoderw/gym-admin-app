@@ -145,15 +145,17 @@ successful responses in authored tests are not live audit/database evidence.
 All backend paths below have prefix `/api/v1/platform`; they exist only in guarded server adapters.
 Browser components use the centralized frontend paths and same-origin cookies.
 
-| Frontend BFF method/path                  | Backend method/path                  | Required permission suffix |
-| ----------------------------------------- | ------------------------------------ | -------------------------- |
-| GET `/api/organizations`                  | GET `/organizations`                 | `read`                     |
-| GET `/api/organizations/[id]`             | GET `/organizations/:id`             | `read`                     |
-| POST `/api/organizations`                 | POST `/organizations` (201)          | `create`                   |
-| PATCH `/api/organizations/[id]`           | PATCH `/organizations/:id`           | `update`                   |
-| POST `/api/organizations/[id]/activation` | POST `/organizations/:id/activation` | `activate`                 |
-| POST `/api/organizations/[id]/suspension` | POST `/organizations/:id/suspension` | `suspend`                  |
-| POST `/api/organizations/[id]/archival`   | POST `/organizations/:id/archival`   | `archive`                  |
+| Frontend BFF method/path                     | Backend method/path                                 | Required permission suffix |
+| -------------------------------------------- | --------------------------------------------------- | -------------------------- |
+| GET `/api/organizations`                     | GET `/organizations`                                | `read`                     |
+| GET `/api/organizations/[id]`                | GET `/organizations/:id`                            | `read`                     |
+| POST `/api/organizations`                    | POST `/organizations` (201)                         | `create`                   |
+| PATCH `/api/organizations/[id]`              | PATCH `/organizations/:id`                          | `update`                   |
+| POST `/api/organizations/[id]/activation`    | POST `/organizations/:id/activation`                | `activate`                 |
+| POST `/api/organizations/[id]/suspension`    | POST `/organizations/:id/suspension`                | `suspend`                  |
+| POST `/api/organizations/[id]/archival`      | POST `/organizations/:id/archival`                  | `archive`                  |
+| GET `/api/organizations/[id]/entitlements`   | GET `/organizations/:id/entitlements`               | `entitlements.read`        |
+| PATCH `/api/organizations/[id]/entitlements` | PATCH `/organizations/:id/entitlements/:featureKey` | `entitlements.manage`      |
 
 The full permission names are `platform.organizations.<suffix>`. Each adapter checks a live Nest
 session and its exact permission before calling the organization operation. The page enforces
@@ -161,6 +163,14 @@ read permission independently. Register, edit and lifecycle triggers are shown o
 matching effective permissions; that is presentation only, and each BFF route re-checks its own
 permission. Navbar visibility uses effective permissions but does not authorize anything. Expiry/revocation follows existing fixed-login recovery; confirmed BFF 401 responses clear
 only supplied platform cookies. Service outages do not falsely log an administrator out.
+
+Organization details lazily load the complete reviewed entitlement catalog. Operators with
+`platform.organizations.entitlements.read` can inspect effective state; operators with the separate
+manage permission can enable or disable one capability, schedule its start/end window and provide the
+required audit reason. Every mutation sends the latest quoted entitlement version through If-Match.
+The dialog remains open while an outcome is pending, concurrent capability edits are disabled, and a
+412 response requires reloading before retrying. UI visibility never replaces Nest permission,
+organization-scope, entitlement-catalog, CSRF, conditional-write or durable-audit enforcement.
 
 Requests and responses use strict browser-safe Zod contracts. Name normalization/Unicode bounds,
 slug grammar and all 31 reserved names match the inspected Nest DTOs. Create sends only name/slug;
