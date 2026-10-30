@@ -15,9 +15,13 @@ import { OrganizationEntitlementRow } from './organization-entitlement-row';
 import styles from './organization-entitlements.module.css';
 
 type LoadState =
-	| { readonly status: 'loading' }
-	| { readonly status: 'error'; readonly message: string }
-	| { readonly status: 'ready'; readonly items: readonly OrganizationEntitlement[] };
+	| { readonly status: 'loading'; readonly requestKey: string }
+	| { readonly status: 'error'; readonly requestKey: string; readonly message: string }
+	| {
+			readonly status: 'ready';
+			readonly requestKey: string;
+			readonly items: readonly OrganizationEntitlement[];
+	  };
 
 export function OrganizationEntitlements({
 	organizationId,
@@ -31,12 +35,14 @@ export function OrganizationEntitlements({
 	const headingId = useId();
 	const [reloadKey, setReloadKey] = useState(0);
 	const [busy, setBusy] = useState(false);
-	const [state, setState] = useState<LoadState>({ status: 'loading' });
+	const requestKey = `${organizationId}:${String(reloadKey)}`;
+	const [state, setState] = useState<LoadState>({ status: 'loading', requestKey });
+	const currentState: LoadState =
+		state.requestKey === requestKey ? state : { status: 'loading', requestKey };
 	const canManage = permissions.includes(organizationEntitlementPermissions.manage);
 
 	useEffect(() => {
 		const controller = new AbortController();
-		setState({ status: 'loading' });
 		void browserRequest(
 			browserApi.organizationEntitlements(organizationId),
 			'GET',
@@ -46,7 +52,9 @@ export function OrganizationEntitlements({
 			{ domain: 'organizations', expectedStatus: 200, signal: controller.signal },
 		)
 			.then((result) => {
-				if (!controller.signal.aborted) setState({ status: 'ready', items: result.items });
+				if (!controller.signal.aborted) {
+					setState({ status: 'ready', requestKey, items: result.items });
+				}
 			})
 			.catch((failure: unknown) => {
 				if (controller.signal.aborted) return;
@@ -56,6 +64,7 @@ export function OrganizationEntitlements({
 				}
 				setState({
 					status: 'error',
+					requestKey,
 					message:
 						failure instanceof OrganizationRequestError
 							? failure.message
@@ -63,7 +72,7 @@ export function OrganizationEntitlements({
 				});
 			});
 		return () => controller.abort();
-	}, [organizationId, reloadKey]);
+	}, [organizationId, requestKey]);
 
 	function pendingChange(pending: boolean) {
 		setBusy(pending);
@@ -77,19 +86,20 @@ export function OrganizationEntitlements({
 					<h3 id={headingId}>Manager capabilities</h3>
 					<p>Control which product areas this organization may use.</p>
 				</div>
-				{state.status === 'ready' ? (
+				{currentState.status === 'ready' ? (
 					<span className={styles.count}>
-						{state.items.filter((item) => item.effectiveStatus === 'ENABLED').length} active
+						{currentState.items.filter((item) => item.effectiveStatus === 'ENABLED').length}{' '}
+						active
 					</span>
 				) : null}
 			</div>
-			{state.status === 'loading' ? (
+			{currentState.status === 'loading' ? (
 				<p className={styles.loading} role="status">
 					Loading capabilities…
 				</p>
-			) : state.status === 'error' ? (
+			) : currentState.status === 'error' ? (
 				<div className={styles.problem}>
-					<p role="alert">{state.message}</p>
+					<p role="alert">{currentState.message}</p>
 					<Button
 						icon={RefreshIcon}
 						variant="secondary"
@@ -102,7 +112,7 @@ export function OrganizationEntitlements({
 				</div>
 			) : (
 				<ul className={styles.list} aria-busy={busy}>
-					{state.items.map((entitlement) => (
+					{currentState.items.map((entitlement) => (
 						<OrganizationEntitlementRow
 							key={`${entitlement.featureKey}:${String(entitlement.version)}`}
 							organizationId={organizationId}
@@ -113,9 +123,10 @@ export function OrganizationEntitlements({
 							onReload={() => setReloadKey((value) => value + 1)}
 							onSaved={(updated) =>
 								setState((current) =>
-									current.status === 'ready'
+									current.status === 'ready' && current.requestKey === requestKey
 										? {
 												status: 'ready',
+												requestKey,
 												items: current.items.map((item) =>
 													item.featureKey === updated.featureKey ? updated : item,
 												),
