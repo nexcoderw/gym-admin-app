@@ -1,6 +1,7 @@
 import 'server-only';
 
 import type { z } from 'zod';
+import type { OrganizationEntitlementPermission } from '@/lib/contracts/organization-entitlements';
 import type { Organization, OrganizationPermission } from '@/lib/contracts/organizations';
 import { getSession } from './endpoints/auth/get-session';
 import { BffError, errorResponse } from './http/errors';
@@ -10,7 +11,7 @@ import type { ForwardContext } from './http/upstream';
 
 export async function authorizeOrganization(
 	context: ForwardContext,
-	permission: OrganizationPermission,
+	permission: OrganizationPermission | OrganizationEntitlementPermission,
 ) {
 	const session = await getSession(context);
 	if (!session.permissions.includes(permission)) {
