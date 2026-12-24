@@ -3,6 +3,12 @@ set -Eeuo pipefail
 
 umask 077
 
+verify_only=0
+if [[ "${1:-}" == --verify-only ]]; then
+	verify_only=1
+	shift
+fi
+
 target_sha="${1:-}"
 run_reference="${2:-manual}"
 
@@ -14,6 +20,38 @@ fi
 if [[ ! "$run_reference" =~ ^[A-Za-z0-9._-]+$ ]]; then
 	echo 'The deployment run reference contains unsupported characters.' >&2
 	exit 2
+fi
+
+archive="${3:-}"
+checksum="${4:-}"
+[[ "$archive" =~ ^/tmp/gym-release\.[A-Za-z0-9]{10}$ && -f "$archive" && ! -L "$archive" && -O "$archive" ]]
+[[ "$checksum" =~ ^[0-9a-f]{64}$ ]]
+printf '%s  %s\n' "$checksum" "$archive" | shasum -a 256 -c -
+
+verify_runtime() {
+	local root="$1"
+	test "$(cat "$root/RELEASE_COMMIT")" = "$target_sha"
+	test -s "$root/.next/BUILD_ID"
+	test -d "$root/node_modules"
+	local env_files
+	env_files="$(find "$root/.next" "$root/node_modules" \( -name .env -o -name '.env.*' \) -print)"
+	if [[ -n "$env_files" ]]; then
+		echo 'Environment file detected in release.' >&2
+		exit 1
+	fi
+}
+
+if ((verify_only)); then
+	scratch="$(mktemp -d)"
+	trap 'rm -rf -- "$scratch"' EXIT
+	tar -xzf "$archive" -C "$scratch"
+	verify_runtime "$scratch"
+	exit 0
+fi
+
+if [[ "$(node -p 'process.versions.node')" != 24.24.0 || "$(uname -sm)" != 'Linux x86_64' ]]; then
+	echo 'Release requires Node.js 24.24.0 on Linux x86_64.' >&2
+	exit 1
 fi
 
 if [[ "$(id -un)" != 'mucyora' ]]; then
@@ -67,19 +105,6 @@ cleanup_release_history() {
 			echo "Unable to remove previous admin release: $candidate" >&2
 			cleanup_status=1
 		fi
-	done
-
-	for candidate in "$releases_root"/*; do
-		[[ -d "$candidate" ]] || continue
-		case "$(basename "$candidate")" in
-			db | api | admin | manager) ;;
-			*)
-				if ! rm -rf -- "$candidate"; then
-					echo "Unable to remove legacy release: $candidate" >&2
-					cleanup_status=1
-				fi
-				;;
-		esac
 	done
 
 	if ! git -C "$live_repository" worktree prune; then
@@ -144,18 +169,8 @@ old_commit="$(git -C "$live_repository" rev-parse HEAD)"
 
 install -d -m 750 "$release_directory"
 git -C "$live_repository" worktree add --detach "$staged_repository" "$target_sha"
-install -m 600 "$live_repository/.env.production" "$staged_repository/.env.production"
-
-(
-	cd "$staged_repository"
-	npx --yes npm@10.8.2 ci --include=dev
-	npm run format:check
-	npm run lint
-	npm run typecheck
-	npm test
-	npm run build
-	test -f .next/BUILD_ID
-)
+tar -xzf "$archive" --no-same-owner -C "$staged_repository"
+verify_runtime "$staged_repository"
 
 cp -a "$staged_repository/.next" "$pending_next_directory"
 cp -a "$staged_repository/node_modules" "$pending_node_modules_directory"
