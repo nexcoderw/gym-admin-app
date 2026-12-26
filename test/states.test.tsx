@@ -36,9 +36,9 @@ describe('workspace recovery and empty states', () => {
 		const view = render(<BrandLogo />);
 		expect(screen.getByText('NEXCODE')).toBeDefined();
 		expect(screen.getByText('Gym platform')).toBeDefined();
-		const mark = view.container.querySelector('img');
-		expect(mark?.getAttribute('src')).toContain('/nexcode-mark.svg');
-		expect(mark?.getAttribute('alt')).toBe('');
+		const mark = view.container.querySelector('[aria-hidden="true"]');
+		expect(mark).toBeTruthy();
+		expect(view.container.querySelector('[style]')).toBeNull();
 	});
 	it.each(['401', '403', '404', '429', '500', '503'] as const)(
 		'renders the %s state with one main heading, SVG illustration, and navigation actions',
