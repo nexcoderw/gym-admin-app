@@ -18,6 +18,20 @@ promotion. Keep runtime secrets on the host and SSH credentials in the productio
 Set `GYM_API_BASE_URL` and `ADMIN_ORIGIN` on the service before startup. The example origins used
 in CI are placeholders for the build only.
 
+## Browser policy rollout
+
+Admin pages render per request. The proxy supplies a fresh nonce to Next.js and sends
+`Content-Security-Policy-Report-Only` to browsers. This policy reports violations without
+blocking requests. The logo uses a decorative CSS background and browser validation uses
+Zod's jitless mode to avoid inline styles and dynamic code execution.
+
+From `app/admin`, run `npm test` and check the production login screen at desktop and compact
+widths. Verify that each reload changes the nonce, script nonces match the response policy and
+DevTools shows no violations. Repeat on authenticated pages behind the deployed ingress before
+enforcement. The `admin-csp` reporting group has no collector configured in the app. Configure a
+reviewed, redacted destination at the edge if centralized reporting is needed. Never cache page
+HTML across requests or add unsafe script exceptions to silence violations.
+
 ## Organization management — Steps 13–14
 
 Implemented page: `/organizations`, a responsive card registry. Registration, details and name
@@ -628,8 +642,8 @@ component presentation uses semantic tokens. Browser favicon caches may require 
   limiting policy before multi-instance production.
 - Backend packaging: the API's previously inspected private DB dependency used a local link and
   had an incomplete lockfile. Frontend integration does not prove a reproducible backend release.
-- Production security: frame/referrer/content-type/permissions headers are configured, but a reviewed
-  nonce-based CSP, infrastructure access controls and redacted observability remain release gates.
+- Production security: frame/referrer/content-type/permissions headers are configured. Enforcement
+  of the report-only CSP, infrastructure access controls and redacted observability remain release gates.
   Do not add unsafe script policies as a shortcut. Do not capture traces with real admin secrets.
 - Session preflight and summary are separate calls, not an atomic permission-revocation guarantee.
   Nest remains authoritative on each operation.
