@@ -10,6 +10,7 @@
 	flex-shrink: 0;
 	inline-size: 2.5rem;
 	block-size: 2.5rem;
+	background: url('/nexcode-mark.svg') center / contain no-repeat;
 }
 .wordmark {
 	display: grid;
