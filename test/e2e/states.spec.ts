@@ -53,7 +53,9 @@ test('reduced-motion users receive a static state illustration', async ({ page }
 
 test('login displays the SVG brand and advertises a browser icon', async ({ page }) => {
 	await page.goto('/login');
-	await expect(page.locator('header img[src*="nexcode-mark.svg"]')).toBeVisible();
+	const mark = page.locator('[data-tone]:visible > span[aria-hidden="true"]');
+	await expect(mark).toBeVisible();
+	await expect(mark).toHaveCSS('background-image', /nexcode-mark\.svg/u);
 	await expect(page.locator('head link[rel="icon"][href*="icon.svg"]')).toHaveCount(1);
 	const icon = await page.request.get('/icon.svg');
 	expect(icon.ok()).toBe(true);
